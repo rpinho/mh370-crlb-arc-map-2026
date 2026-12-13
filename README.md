@@ -1,5 +1,7 @@
 # MH370 Exact 7th-Arc Cramér–Rao Information Map & AusSeabed Coverage-Overlap Audit (2026)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25164909.svg)](https://doi.org/10.5281/zenodo.25164909)
+
 > **Policy Notice:** This archival open-science repository is under a **social embargo** (no X/social media promotion or external outreach). See [`LAUNCH_FACTS.md`](LAUNCH_FACTS.md).
 
 A pre-registered Fisher Information Matrix (FIM) and Cramér–Rao Lower Bound (CRLB) information map along the **Malaysia Airlines Flight 370 (MH370)** 7th arc (`25°S–40°S`) across **4 autopilot modes** (`TRUE_TRACK`, `MAG_TRACK`, `TRUE_HDG`, `MAG_HDG`) and **4 nested nuisance models** (`MODEL_A` base steady-cruise, `MODEL_B` +OCXO bias/drift, `MODEL_C` +2 mid-flight speed steps, `MODEL_D` joint OCXO + speed steps), paired with a **3,040-path profile-likelihood and Monte Carlo attainment audit** and a **20,000-null AR(1) spatial-autocorrelation-controlled overlap test** against raw AusSeabed Phase-2 sonar coverage.
@@ -122,3 +124,24 @@ python -m src.run_preunblind
 # 3. Reproduce unblinded AusSeabed Phase-2 overlap (requires raw AusSeabed WFS GeoJSONs)
 MH370_SONAR_DIR=/path/to/ausseabed_wfs_geojsons python -m src.run_unblind_overlap
 ```
+
+---
+
+## Citation
+
+If you use this code, data, or analysis, please cite:
+
+```bibtex
+@software{pinho_2026_mh370_crlb_arc_map,
+  author       = {Pinho, Ricardo},
+  title        = {{Exact 7th-Arc Cramér-Rao Information Map (25°S-40°S) and Spatial-Autocorrelation-Controlled AusSeabed Coverage-Overlap Audit for MH370}},
+  month        = dec,
+  year         = 2026,
+  publisher    = {Zenodo},
+  version      = {1.0.0},
+  doi          = {10.5281/zenodo.25164909},
+  url          = {https://doi.org/10.5281/zenodo.25164909}
+}
+```
+
+See [`CITATION.cff`](CITATION.cff) for machine-readable metadata. Concept DOI (all versions): `10.5281/zenodo.25164908`.

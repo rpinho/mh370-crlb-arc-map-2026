@@ -5,7 +5,7 @@
 
 ## Publication & Provenance
 - **Repository:** https://github.com/rpinho/mh370-crlb-arc-map-2026
-- **Zenodo DOI:** *(pending Zenodo minting — updated immediately after deposit)*
+- **Zenodo DOI:** https://doi.org/10.5281/zenodo.25164909 (Concept DOI: `10.5281/zenodo.25164908`; Record: https://zenodo.org/records/25164909)
 - **Author:** Ricardo Pinho (ORCID: `0009-0006-2744-2599`)
 - **AI-Assistance Disclosure:** Directed by Ricardo Pinho; analysis and independent blind CLEAN_ROOM refereeing (R1 + R2) performed by AI agents; numbers reproduced from a fresh clone. Not externally peer-reviewed.
 - **Independent Blind Referee Verdict:** R2 **`VERDICT: ACCEPT`** (`14/14` pytest passed, Ashton et al. 2015 Tables 3/4/6/7/8/9 calibration verified, bit-for-bit fresh-clone reproducibility verified, all 3 R1 minor documentation revisions resolved cleanly with `FREEZE.md`, `src/`, `tests/`, and `results/` untouched — see `REFEREE_R1.md` and `REFEREE_R2.md`).
