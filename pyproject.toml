@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mh370-crlb-arc-map"
+version = "1.0.0"
+description = "Lead #51: Exact 7th-arc Cramér-Rao Information Map (25°S-40°S) and spatial-autocorrelation-controlled AusSeabed Phase-2 coverage-overlap audit for MH370."
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

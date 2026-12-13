@@ -1,0 +1,27 @@
+# STATUS.md — MH370 7th-Arc CRLB & Coverage-Overlap Audit (LEADS #51)
+
+- **2026-12-13T17:34Z:** Initialized git (`2d6c219`), froze `FREEZE.md` BEFORE unblinding real 7th-arc coverage.
+- **2026-12-13T17:42Z:** Implemented 3-engine pipeline (`src/inmarsat_physics.py`, `src/autopilot.py`, `src/crlb_fim.py`, `src/profile_mc.py`, `src/coverage_overlap.py`) and 12 pytest regressions (`6ea91f3`). Optimized uniform-grid interpolation (19x speedup, matching `RegularGridInterpolator` to `< 1e-12`).
+- **2026-12-13T18:05Z:** Completed pre-unblinding compute on M4 (`results/preunblind_crlb_and_gates.json`):
+  - **Physics Gate PASS:** Ashton Table 9 southern-cruise BFO RMS = `0.705 Hz` (gate `<= 2.0 Hz`); Table 7/8 derivative error `< 0.08 Hz`; Table 3 KLIA BTO bias `-495,679.3 us` (within `0.3 us`).
+  - **Engine 1 CRLB Map (25°S–40°S, along-arc 1$\sigma$):**
+    - Cross-arc CRLB = `4.03–5.52 km` everywhere across all modes/models.
+    - Along-arc `MODEL_A`: `TRUE_TRACK` `190.7–220.9 km` (med `209.4`, max `@33.0°S`), `MAG_TRACK` `142.3–190.8 km` (med `151.7`, max `@25.0°S`), `TRUE_HDG` `119.7–195.4 km` (med `148.9`, max `@34.5°S`), `MAG_HDG` `91.6–180.1 km` (med `119.7`, min `@35.5°S`, max `@40.0°S`).
+    - 4-mode mean `MODEL_A` across the full 31-latitude grid (`-40.0°` to `-25.0°`, `0.5°` spacing) is best-pinned at `37.0°S` (`141.88 km`), worst-pinned at the southern tangent `40.0°S` (`174.55 km`) and northern end `25.0°S` (`174.54 km`).
+    - Nuisance inflation (full 31-latitude grid, 4-mode mean): `MODEL_B` (+OCXO bias/drift) inflates `2.15x–3.52x` (`350.68–582.77 km`, min `@26.5°S`, max `@34.0°S`; `TRUE_TRACK` up to `1,126.4 km @32.5°S`); `MODEL_C` (+2 speed steps) inflates `1.04x–1.30x` (`171.09–195.23 km`, min `@31.5°S`, max `@40.0°S`); `MODEL_D` (joint OCXO + speed steps) explodes `3.94x–6.92x` (`641.82–1,208.54 km`, min `@26.5°S`, max `@25.0°S`; `TRUE_TRACK` up to `2,418.4 km @25.0°S`, $\kappa(I) \sim 1.67\times 10^6$).
+  - **Engine 2 Profile & MC Attainment (`N = 3,040` synthetic paths) PASS:**
+    - `MODEL_A` (`2,240` paths): `prof/CRLB in [0.978, 1.011]`, MC $\eta = \text{RMSE}/\text{CRLB}$ median `1.010` (`[0.901, 1.280]`).
+    - `MODEL_B` (`400` paths): local FIM breaks down (`MAG_HDG -30°S/-31°S` `prof/CRLB = 1.677`, `eta = 1.600`; `TRUE_TRACK -35°S` bounded-MLE shrinkage `eta = 0.648`).
+    - `MODEL_C` (`400` paths): MC $\eta$ median `1.092` (`[0.945, 1.158]`).
+  - **Engine 3 Pre-Unblinding Synthetic Gates (`20,000+` AR(1) nulls):**
+    - AR(1) FPR at $\alpha=0.05$: Fourier `0.020` (PASS), Block `0.060` (PASS), Naive i.i.d. permutation `0.200` (4x inflated!).
+    - Injection recovery: `SNR=1.5` (`p_block=0.0050`, `p_fourier=0.0290`), `SNR=2.0` (`p_block=0.0005`, `p_fourier=0.0035`).
+    - Documented $C^0$ grid kink (`max_jac_rel_err = 4.81e-4` at `MAG_HDG -30.5°S/-39.0°S`, verified `< 0.15%` CRLB impact).
+- **2026-12-13T18:20Z:** Unblinded Engine 3 on raw AusSeabed Phase-2 GeoJSONs (`6,763` polygons, `34,727` interior holes; `results/unblind_overlap.json`):
+  - **Result: NO statistically significant overlap** between high-CRLB troughs and AusSeabed Phase-2 unsearched / shadow-masked cells once spatial autocorrelation is controlled:
+    - Full-arc `25°S–40°S` unsearched $U(\phi_7)$ vs `MEAN4_MODEL_A` ($\pm 20\,\text{NM}$): `rho = +0.420`, `E = 1.837`, **$p_{\text{block}} = 0.0670$, $p_{\text{Fourier}} = 0.0890$** (vs falsely significant naive $p_{\text{perm}} = 0.0025$!). `MODEL_B`: `rho = -0.026` ($p_{\text{Four}} = 0.528$); `MODEL_C`: `rho = -0.610` ($p_{\text{Four}} = 0.951$); `MODEL_D`: `rho = +0.064` ($p_{\text{Four}} = 0.366$).
+    - In-corridor interior holes $H(\phi_7)$ (`32.5°S–39.25°S`, $n=28$ bins, WFS-only: `3/28` non-zero bins at `-38.00°S` `1.08%`, `-38.50°S` `9.68%`, `-38.75°S` `9.68%`; `22.58%` at `narrow_15km`): `MEAN4_MODEL_A` `rho = -0.045` ($p_{\text{block}} = 0.622$, $p_{\text{Four}} = 0.548$); `MODEL_D` `rho = +0.147` ($p_{\text{block}} = 0.257$, $p_{\text{Four}} = 0.263$). **Caveat (WFS-only vs 4-layer 5 m mosaic):** All 3 southern WFS hole bins (`-38.00°S` to `-38.75°S`) are `0.00%` unsearched in the 4-layer 5 m AusSeabed mosaic (multi-vessel/AUV infill), while north of `-35.0°S` `15.7%–65.2%` of points inside the coarse WFS outer hull fall outside the narrower 5 m mosaic swath, shifting in-hull `MEAN4_MODEL_A` while `MEAN4_MODEL_D` stays null ($\rho_S = -0.0008, p = 0.521$); see `GRIEF.md §G3`.
+    - Sensitivity widths (`±15 km`, `±50 km`) give identical null conclusions.
+- **2026-12-13T18:24Z:** Wrote `ASSUMPTIONS.md`, `GRIEF.md`, added 2 permanent regression tests (`bd9923d`, 14 total).
+- **2026-12-13T18:25Z:** **FRESH-CLONE RERUN VERIFIED BIT-FOR-BIT IDENTICAL** in an isolated fresh clone: 14/14 pytest passed in `17.82s`; Engine 1 `max_crlb_along_km_diff = 0.000e+00`, Engine 3 `max_unsearched_diff = 0.000e+00`, `rho_diff = 0.000e+00`, `p_block_diff = 0.000e+00`, `p_fourier_diff = 0.000e+00`. Lane complete; strict social embargo maintained.
+- **2026-12-13T19:24Z:** Applied all 3 `REFEREE_R1.md` docs-only minor revisions (`STATUS.md`, `ASSUMPTIONS.md`, `GRIEF.md`; `FREEZE.md` untouched) and re-verified `14/14` pytest regressions. Ready for R2 sign-off.
